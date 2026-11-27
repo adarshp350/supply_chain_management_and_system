@@ -1,0 +1,272 @@
+{% extends 'supplier/base.html' %}
+
+{% block title %}Add Stock Movement{% endblock %}
+
+{% block content %}
+    <!-- Embedded CSS for Add Stock Movement Page -->
+    <style>
+        /* General Container Styling */
+        .bg-white {
+            background-color: #ffffff; /* White background for the card */
+        }
+
+        .p-6 {
+            padding: 24px; /* Matches Tailwind's p-6 */
+        }
+
+        .rounded-lg {
+            border-radius: 12px; /* Consistent with Pending Orders page */
+        }
+
+        .shadow-md {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); /* Consistent with previous shadow class */
+        }
+
+        .max-w-lg {
+            max-width: 512px; /* Matches Tailwind's max-w-lg */
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Heading Styling */
+        .text-2xl {
+            font-size: 1.5rem; /* Matches Tailwind's text-2xl */
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .text-gray-800 {
+            color: #1a3c34; /* Dark teal, consistent with previous pages */
+            text-align: center; /* Center the heading */
+        }
+
+        .mb-6 {
+            margin-bottom: 24px; /* Matches Tailwind's mb-6 */
+        }
+
+        /* Form Styling */
+        .space-y-4 > :not([hidden]) ~ :not([hidden]) {
+            margin-top: 16px; /* Matches Tailwind's space-y-4 */
+        }
+
+        .block {
+            display: block;
+        }
+
+        .text-sm {
+            font-size: 0.875rem; /* Matches Tailwind's text-sm */
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .text-gray-700 {
+            color: #2d5f5d; /* Teal for labels, consistent with previous pages */
+        }
+
+        .mb-1 {
+            margin-bottom: 4px; /* Matches Tailwind's mb-1 */
+        }
+
+        .w-full {
+            width: 100%;
+        }
+
+        .px-3 {
+            padding-left: 12px;
+            padding-right: 12px;
+        }
+
+        .py-2 {
+            padding-top: 8px;
+            padding-bottom: 8px;
+        }
+
+        .border {
+            border-width: 1px;
+        }
+
+        .border-gray-300 {
+            border-color: #b0bec5; /* Light gray-blue, consistent with Place Order page */
+        }
+
+        .rounded-md {
+            border-radius: 8px; /* Slightly smaller than card for variety */
+        }
+
+        .focus\:outline-none:focus {
+            outline: none;
+        }
+
+        .focus\:ring-2:focus {
+            box-shadow: 0 0 0 2px rgba(77, 171, 247, 0.5); /* Sky blue ring on focus */
+        }
+
+        .focus\:ring-blue-500:focus {
+            box-shadow: 0 0 0 2px rgba(77, 171, 247, 0.5); /* Sky blue, consistent with previous pages */
+        }
+
+        /* Textarea Specific Styling */
+        textarea {
+            resize: vertical; /* Allow vertical resizing only */
+        }
+
+        /* Button Container Styling */
+        .flex {
+            display: flex;
+        }
+
+        .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+            margin-left: 16px; /* Matches Tailwind's space-x-4 */
+        }
+
+        /* Button Styling */
+        .flex-1 {
+            flex: 1;
+        }
+
+        .bg-blue-500 {
+            background-color: #4dabf7; /* Sky blue, consistent with previous pages */
+        }
+
+        .text-white {
+            color: #ffffff;
+        }
+
+        .bg-gray-300 {
+            background-color: #d1d5db; /* Light gray for Cancel button */
+        }
+
+        .text-gray-800 {
+            color: #1f2937; /* Dark gray for Cancel button text */
+        }
+
+        .text-center {
+            text-align: center;
+        }
+
+        /* No Products Message Styling */
+        .py-8 {
+            padding-top: 32px;
+            padding-bottom: 32px;
+        }
+
+        .text-gray-500 {
+            color: #2d5f5d; /* Teal for message text, consistent with previous pages */
+        }
+
+        .text-blue-500 {
+            color: #4dabf7; /* Sky blue for link, consistent with previous pages */
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .p-6 {
+                padding: 16px; /* Reduced padding for smaller screens */
+            }
+
+            .text-2xl {
+                font-size: 1.25rem; /* Smaller heading on mobile */
+            }
+
+            .mb-6 {
+                margin-bottom: 16px;
+            }
+
+            .text-sm {
+                font-size: 0.8rem;
+            }
+
+            .px-3 {
+                padding-left: 8px;
+                padding-right: 8px;
+            }
+
+            .py-2 {
+                padding-top: 6px;
+                padding-bottom: 6px;
+            }
+
+            .py-8 {
+                padding-top: 24px;
+                padding-bottom: 24px;
+            }
+
+            .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+                margin-left: 8px; /* Reduced spacing between buttons */
+            }
+        }
+
+        @media (max-width: 576px) {
+            .text-sm {
+                font-size: 0.75rem;
+            }
+
+            .flex {
+                flex-direction: column; /* Stack buttons vertically on small screens */
+            }
+
+            .space-x-4 > :not([hidden]) ~ :not([hidden]) {
+                margin-left: 0;
+                margin-top: 8px; /* Add vertical spacing instead */
+            }
+
+            .flex-1 {
+                width: 100%; /* Ensure buttons take full width when stacked */
+            }
+        }
+    </style>
+
+    <div class="bg-white p-6 rounded-lg shadow-md max-w-lg mx-auto">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Add Stock Movement</h2>
+
+        {% if products %}
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label for="product" class="block text-sm font-medium text-gray-700 mb-1">Product</label>
+                    <select id="product" name="product" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        {% for product in products %}
+                            <option value="{{ product.id }}">{{ product.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label for="movement_type" class="block text-sm font-medium text-gray-700 mb-1">Movement Type</label>
+                    <select id="movement_type" name="movement_type" required class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                        <option value="in">Stock In</option>
+                        <option value="out">Stock Out</option>
+                        <option value="adjust">Adjust</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="quantity" class="block text-sm font-medium text-gray-700 mb-1">Quantity</label>
+                    <input type="number" id="quantity" name="quantity" required min="0" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+
+                <div>
+                    <label for="reason" class="block text-sm font-medium text-gray-700 mb-1">Reason (Optional)</label>
+                    <textarea id="reason" name="reason" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500" rows="4"></textarea>
+                </div>
+
+                <div class="flex space-x-4">
+                    <button type="submit" class="flex-1 bg-blue-500 text-white py-2 rounded-md">Submit</button>
+                    <a href="{% url 'supplier_dashboard' %}" class="flex-1 bg-gray-300 text-gray-800 py-2 rounded-md text-center">Cancel</a>
+                </div>
+            </form>
+        {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <p>No products available to manage stock.</p>
+                <a href="{% url 'supplier_dashboard' %}" class="text-blue-500">Back to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

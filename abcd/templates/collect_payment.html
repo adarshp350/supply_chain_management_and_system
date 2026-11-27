@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Collect Payment</title>
+</head>
+<body>
+    <h2>Collect Payment for Shipment ID: {{ shipment.id }}</h2>
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Mark as Paid</button>
+    </form>
+</body>
+</html>

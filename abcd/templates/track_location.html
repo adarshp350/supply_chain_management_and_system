@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>📦 Live Package Tracking</title>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+
+    <style>
+        #map { height: 90vh; width: 100%; display: block; }
+        body { font-family: Arial, sans-serif; margin: 0; padding: 0; }
+        h3 { text-align: center; margin: 15px 0; color: #2c3e50; }
+        .delivered-message {
+            text-align: center;
+            color: green;
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <h3>📦 Live Package Tracking</h3>
+    {% if is_delivered %}
+        <div class="delivered-message">
+            ✅ Package Delivered to Customer.
+        </div>
+    {% else %}
+        <div id="map"></div>
+    {% endif %}
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+
+    {% if not is_delivered %}
+    <script>
+        const orderId = "{{ order_id|default:'' }}";
+        const warehouseLat = parseFloat("{{ warehouse_lat|default:0.0|floatformat:'6' }}");
+        const warehouseLng = parseFloat("{{ warehouse_lng|default:0.0|floatformat:'6' }}");
+        const customerLat = parseFloat("{{ customer_lat|default:0.0|floatformat:'6' }}");
+        const customerLng = parseFloat("{{ customer_lng|default:0.0|floatformat:'6' }}");
+        let currentLat = parseFloat("{{ current_lat|default:0.0|floatformat:'6' }}");
+        let currentLng = parseFloat("{{ current_lng|default:0.0|floatformat:'6' }}");
+
+        const map = L.map('map').setView([currentLat, currentLng], 6);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Reverse geocode helper
+        function getAddress(lat, lng, callback) {
+            fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`)
+                .then(res => res.json())
+                .then(data => callback(data.display_name || "Address not found"))
+                .catch(() => callback("Address not found"));
+        }
+
+        let warehouseMarker, customerMarker, currentMarker;
+
+        getAddress(warehouseLat, warehouseLng, (addr) => {
+            warehouseMarker = L.marker([warehouseLat, warehouseLng])
+                .addTo(map)
+                .bindPopup(`🏭 Warehouse:<br>${addr}`);
+        });
+
+        getAddress(customerLat, customerLng, (addr) => {
+            customerMarker = L.marker([customerLat, customerLng])
+                .addTo(map)
+                .bindPopup(`🏠 Customer:<br>${addr}`);
+        });
+
+        getAddress(currentLat, currentLng, (addr) => {
+            currentMarker = L.marker([currentLat, currentLng], {
+                icon: L.icon({
+                    iconUrl: "https://cdn-icons-png.flaticon.com/512/743/743007.png",
+                    iconSize: [30, 30]
+                })
+            }).addTo(map)
+            .bindPopup(`🚚 In Transit:<br>${addr}`)
+            .openPopup();
+        });
+
+        const route = L.polyline([
+            [warehouseLat, warehouseLng],
+            [currentLat, currentLng],
+            [customerLat, customerLng]
+        ], { color: 'blue' }).addTo(map);
+
+        map.fitBounds(route.getBounds());
+
+        function updateCurrentLocation() {
+            fetch(`/api/order-tracking/${orderId}/`)
+                .then(res => res.json())
+                .then(data => {
+                    currentLat = data.current_lat;
+                    currentLng = data.current_lng;
+
+                    getAddress(currentLat, currentLng, (addr) => {
+                        currentMarker.setLatLng([currentLat, currentLng]);
+                        currentMarker.setPopupContent(`🚛 In Transit:<br>${addr}`);
+                    });
+
+                    route.setLatLngs([
+                        [warehouseLat, warehouseLng],
+                        [currentLat, currentLng],
+                        [customerLat, customerLng]
+                    ]);
+                    map.fitBounds(route.getBounds());
+
+                    if (data.is_delivered) {
+                        alert("✅ Package Delivered!");
+                        clearInterval(updateInterval);
+                        window.location.reload(); // Reload to show delivered message
+                    }
+                })
+                .catch(err => console.error("❌ Tracking update failed:", err));
+        }
+
+        const updateInterval = setInterval(updateCurrentLocation, 10000);
+    </script>
+    {% endif %}
+</body>
+</html>

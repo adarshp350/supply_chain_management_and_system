@@ -1,0 +1,160 @@
+{% extends 'base1.html' %}
+{% load static %}
+
+{% block title %}Process Payment for Order {{ order.order_id }}{% endblock %}
+{% block content %}
+<section id="process-payment" class="section mt-5 mb-5">
+    <div class="container">
+        <div class="card shadow-lg border-0 rounded-3">
+            <div class="card-header bg-primary text-white rounded-top-3">
+                <h2 class="card-title mb-0 fw-bold fs-4">Process Payment for Order {{ order.order_id }}</h2>
+            </div>
+            <div class="card-body p-5">
+                {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show rounded-3" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                <div class="mb-4">
+                    <p class="mb-2 fs-5"><strong>Total Amount:</strong> ₹{{ order.total_amount }}</p>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+
+                    <div class="mb-4">
+                        <label for="payment_method" class="form-label fw-medium">Payment Method</label>
+                        <select id="payment_method" name="payment_method" class="form-select rounded-3" required>
+                            <option value="" disabled selected>Select a payment method</option>
+                            <option value="credit_card">Credit Card</option>
+                            <option value="bank_transfer">Bank Transfer</option>
+                            <option value="upi">UPI</option>
+                            <option value="cash on delivery">Cash On Delivery</option>
+
+                        </select>
+                    </div>
+
+                    <!-- Credit Card Input -->
+                    <div id="card_fields" class="mb-4" style="display: none;">
+                        <label for="card_number" class="form-label fw-medium">Card Number</label>
+                        <input type="text" class="form-control rounded-3" name="card_number" id="card_number" placeholder="XXXX-XXXX-XXXX-XXXX" maxlength="16" inputmode="numeric" pattern="\d{13,16}" title="Enter 13 to 16 digit card number">
+
+                        <label for="cvv" class="form-label fw-medium mt-3">CVV</label>
+                        <input type="text" class="form-control rounded-3" name="cvv" id="cvv" maxlength="3" pattern="\d{3}" inputmode="numeric" title="Enter 3-digit CVV">
+
+                        <label for="expiry_date" class="form-label fw-medium mt-3">Expiry Date (MM/YY)</label>
+                        <input type="text" class="form-control rounded-3" name="expiry_date" id="expiry_date" placeholder="MM/YY" maxlength="5" pattern="(0[1-9]|1[0-2])\/\d{2}" inputmode="text" title="Format: MM/YY">
+                    </div>
+
+                    <!-- Bank Transfer Input -->
+                    <div id="bank_fields" class="mb-4" style="display: none;">
+                        <label for="bank_account" class="form-label fw-medium">Bank Account Number</label>
+                        <input type="text" class="form-control rounded-3" name="bank_account" id="bank_account" maxlength="18" pattern="\d{9,18}" inputmode="numeric" placeholder="Enter bank account number">
+
+                        <label for="ifsc_code" class="form-label fw-medium mt-3">IFSC Code</label>
+                        <input type="text" class="form-control rounded-3" name="ifsc_code" id="ifsc_code" maxlength="11" pattern="[A-Za-z]{4}[0-9]{7}" placeholder="e.g. SBIN0001234">
+
+                        <label for="account_holder" class="form-label fw-medium mt-3">Account Holder Name</label>
+                        <input type="text" class="form-control rounded-3" name="account_holder" id="account_holder" placeholder="Enter account holder name" pattern="[A-Za-z ]{2,50}">
+                    </div>
+
+                    <!-- UPI Input -->
+                <div id="upi_fields" class="mb-4 text-center" style="display: none;">
+                <!-- Manual UPI Entry -->
+            <label for="upi_id" class="form-label fw-medium">Enter UPI ID</label>
+            <input type="text" class="form-control rounded-3 mx-auto"
+            style="max-width: 400px;" name="upi_id" id="upi_id"
+            placeholder="example@upi"
+            pattern="^[\w.-]+@[\w.-]+$"
+            title="Enter a valid UPI ID (e.g., 900056789@ybl)">
+
+            </div>
+
+                    <!-- Buttons -->
+                    <div class="d-flex justify-content-end gap-2">
+                        <a href="{% url 'order_list' %}" class="btn btn-outline-secondary rounded-pill px-4">Cancel</a>
+                        <button type="submit" class="btn btn-primary rounded-pill px-4">Pay Now</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Input Filtering Scripts -->
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const paymentSelect = document.getElementById("payment_method");
+    const cardField = document.getElementById("card_fields");
+    const bankField = document.getElementById("bank_fields");
+    const upiField = document.getElementById("upi_fields");
+
+    const upiInput = document.getElementById("upi_id");
+    const cardInput = document.getElementById("card_number");
+    const bankInput = document.getElementById("bank_account");
+
+    function toggleFields(selected) {
+        cardField.style.display = selected === "credit_card" ? "block" : "none";
+        bankField.style.display = selected === "bank_transfer" ? "block" : "none";
+        upiField.style.display = selected === "upi" ? "block" : "none";
+
+        // Set required dynamically
+        upiInput.required = selected === "upi";
+        cardInput.required = selected === "credit_card";
+        bankInput.required = selected === "bank_transfer";
+    }
+
+    paymentSelect.addEventListener("change", function () {
+        toggleFields(this.value);
+    });
+
+    // Reapply on page load
+    toggleFields(paymentSelect.value || '');
+});
+</script>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    ['card_number', 'cvv', 'bank_account'].forEach(id => {
+        const field = document.getElementById(id);
+        if (field) {
+            field.addEventListener("input", function () {
+                this.value = this.value.replace(/\D/g, '');
+            });
+        }
+    });
+
+    const expiryField = document.getElementById('expiry_date');
+    if (expiryField) {
+        expiryField.addEventListener('input', function () {
+            let value = this.value.replace(/[^0-9]/g, '');
+            if (value.length >= 2) {
+                this.value = value.slice(0, 2) + '/' + value.slice(2, 4);
+            } else {
+                this.value = value;
+            }
+        });
+    }
+
+    const ifscField = document.getElementById("ifsc_code");
+    if (ifscField) {
+        ifscField.addEventListener("input", function () {
+            this.value = this.value.toUpperCase();
+        });
+    }
+
+    const nameField = document.getElementById("account_holder");
+    if (nameField) {
+        nameField.addEventListener("input", function () {
+            this.value = this.value.replace(/[^A-Za-z ]/g, '');
+        });
+    }
+});
+</script>
+
+{% endblock %}

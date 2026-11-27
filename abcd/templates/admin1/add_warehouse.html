@@ -1,0 +1,138 @@
+{% extends 'admin1/base.html' %}
+{% block content %}
+<style>
+    body {
+        background: linear-gradient(to right, #dbeafe, #f0f4ff);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding: 0;
+        margin: 0;
+    }
+
+    .form-container {
+        max-width: 500px;
+        margin: 80px auto;
+        padding: 40px 35px;
+        background-color: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.1);
+        transition: all 0.3s ease;
+    }
+
+    .form-container:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        color: #2c3e50;
+        font-size: 28px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        position: relative;
+    }
+
+    h2::after {
+        content: '';
+        display: block;
+        width: 50px;
+        height: 3px;
+        background: #007BFF;
+        margin: 10px auto 0;
+        border-radius: 2px;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        color: #374151;
+        font-size: 15px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 12px 14px;
+        border: 1px solid #cbd5e0;
+        border-radius: 10px;
+        font-size: 15px;
+        transition: 0.3s ease;
+        background-color: #f9fafb;
+    }
+
+    .form-group input:focus {
+        border-color: #2563eb;
+        background-color: #fff;
+        box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        outline: none;
+    }
+
+    .submit-btn {
+        width: 100%;
+        padding: 14px;
+        background: linear-gradient(to right, #007BFF, #0056b3);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 16px;
+        font-weight: bold;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+    .submit-btn:hover {
+        background: linear-gradient(to right, #0056b3, #003b7a);
+    }
+
+    .message {
+        margin-bottom: 20px;
+        text-align: center;
+        font-size: 14px;
+        padding: 12px;
+        border-radius: 6px;
+    }
+
+    .message.success {
+        color: #155724;
+        background-color: #d4edda;
+        border: 1px solid #c3e6cb;
+    }
+
+    .message.error {
+        color: #721c24;
+        background-color: #f8d7da;
+        border: 1px solid #f5c6cb;
+    }
+</style>
+
+<div class="form-container">
+    <h2>Add Warehouse</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="message {{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="name">Warehouse Name</label>
+            <input type="text" name="name" id="name" placeholder="Enter warehouse name" required>
+        </div>
+
+        <div class="form-group">
+            <label for="location">Location</label>
+            <input type="text" name="location" id="location" placeholder="Enter warehouse location" required>
+        </div>
+
+        <button type="submit" class="submit-btn">+ Add Warehouse</button>
+    </form>
+</div>
+{% endblock %}

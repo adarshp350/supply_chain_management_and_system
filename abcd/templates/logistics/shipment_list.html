@@ -1,0 +1,143 @@
+{% extends 'logistics/base.html' %}
+{% block title %}My Shipments{% endblock %}
+{% block content %}
+<section class="container mt-5 mb-5">
+    <div class="card shadow-lg border-0 rounded-3">
+        <div class="card-header bg-primary text-white rounded-top-3">
+            <h2 class="card-title mb-0 fw-bold fs-4 text-white">My Shipments</h2>
+        </div>
+        <div class="card-body p-5">
+            {% if shipments %}
+                <div class="table-responsive">
+                    <table class="table table-striped table-bordered table-hover align-middle">
+                        <thead class="table-dark position-sticky top-0 z-10">
+                            <tr>
+                                <th class="py-3 px-4 text-start">Tracking Number</th>
+                                <th class="py-3 px-4 text-start">Order ID</th>
+                                <th class="py-3 px-4 text-start">Customer</th>
+                                <th class="py-3 px-4 text-start">Product</th>
+                                <th class="py-3 px-4 text-center">Status</th>
+                                <th class="py-3 px-4 text-center">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for shipment in shipments %}
+                                <tr class="transition-colors">
+                                    <td class="py-3 px-4">{{ shipment.tracking_number }}</td>
+                                    <td class="py-3 px-4">{{ shipment.order.order_id }}</td>
+                                    <td class="py-3 px-4">{{ shipment.order.customer.full_name }}</td>
+                                    <td class="py-3 px-4">{{ shipment.order.product.name }}</td>
+                                    <td class="py-3 px-4 text-center">
+                                        <span class="badge px-3 py-2 fw-bold
+                                            {% if shipment.shipment_status == 'in_transit' %} bg-primary
+                                            {% elif shipment.shipment_status == 'delivered' %} bg-success
+                                            {% else %} bg-warning text-dark {% endif %}">
+                                            {{ shipment.shipment_status|title }}
+                                        </span>
+                                    </td>
+                                    <td class="py-3 px-4 text-center">
+                                        <a href="{% url 'update_shipment' shipment.tracking_number %}" class="btn btn-primary btn-sm px-3 py-1 rounded-pill">Update</a>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="alert alert-info text-center rounded-3 mt-3">
+                    <i class="bi bi-info-circle me-2"></i>No shipments assigned.
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+
+<style>
+/* ========== Buttons ========== */
+.btn-outline-primary {
+  color: #0d6efd;
+  border-color: #0d6efd;
+  transition: all 0.3s ease;
+}
+.btn-outline-primary:hover, .btn-outline-primary:focus {
+  background-color: #0d6efd;
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-sm {
+  border-radius: 30px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.9rem;
+}
+
+/* ========== Card ========== */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  background: #ffffff;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.card-header {
+  background-color: #0d6efd;
+  color: #fff;
+}
+.card-title {
+  font-weight: bold;
+  font-size: 1.5rem;
+  color: #f8f9fa;
+  text-align: center;
+  margin: 0;
+}
+
+/* ========== Table ========== */
+.table {
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+.table th, .table td {
+  vertical-align: middle;
+  padding: 1rem;
+}
+.table-hover tbody tr:hover {
+  background-color: #eef2f7;
+  transition: background-color 0.2s ease;
+}
+.table-dark th {
+  background: linear-gradient(to right, #343a40, #495057);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Responsive Table Container */
+.table-responsive {
+  display: flex;
+  justify-content: center;
+}
+.table-responsive table {
+  min-width: 768px;
+  width: 100%;
+  max-width: 1000px;
+}
+
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 0.85rem;
+  }
+  .btn-sm {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .card-body {
+    padding: 1.5rem;
+  }
+}
+</style>
+{% endblock %}

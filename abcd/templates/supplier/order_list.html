@@ -1,0 +1,236 @@
+{% extends 'supplier/base.html' %}
+
+{% block title %}Pending Orders{% endblock %}
+
+{% block content %}
+    <!-- Embedded CSS for Pending Orders Page -->
+    <style>
+        /* General Container Styling */
+        .bg-white {
+            background-color: #ffffff; /* White background for the card */
+        }
+
+        .p-6 {
+            padding: 24px; /* Matches Tailwind's p-6 */
+        }
+
+        .rounded-lg {
+            border-radius: 12px; /* Slightly smaller than previous pages for variety */
+        }
+
+        .shadow-md {
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); /* Consistent with previous shadow class */
+        }
+
+        .max-w-7xl {
+            max-width: 1280px; /* Matches Tailwind's max-w-7xl */
+        }
+
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Heading Styling */
+        .text-2xl {
+            font-size: 1.5rem; /* Matches Tailwind's text-2xl */
+        }
+
+        .font-bold {
+            font-weight: 700;
+        }
+
+        .text-gray-800 {
+            color: #1a3c34; /* Dark teal, consistent with previous pages */
+            text-align: center; /* Center the heading */
+        }
+
+        .mb-6 {
+            margin-bottom: 24px; /* Matches Tailwind's mb-6 */
+        }
+
+        /* Table Container Styling */
+        .overflow-x-auto {
+            overflow-x: auto;
+        }
+
+        /* Table Styling */
+        .min-w-full {
+            min-width: 100%;
+        }
+
+        .border {
+            border-width: 1px;
+        }
+
+        .border-gray-200 {
+            border-color: #e2e8f0; /* Light gray, consistent with previous pages */
+        }
+
+        .bg-gray-50 {
+            background-color: #f9fafb; /* Very light gray for table header and alternating rows */
+        }
+
+        .text-left {
+            text-align: left;
+        }
+
+        .text-xs {
+            font-size: 0.75rem; /* Matches Tailwind's text-xs */
+        }
+
+        .font-medium {
+            font-weight: 500;
+        }
+
+        .text-gray-500 {
+            color: #2d5f5d; /* Teal for table headers, consistent with previous pages */
+        }
+
+        .uppercase {
+            text-transform: uppercase;
+        }
+
+        .tracking-wider {
+            letter-spacing: 0.05em; /* Matches Tailwind's tracking-wider */
+        }
+
+        .divide-y {
+            border-top-width: 0;
+        }
+
+        .divide-gray-200 > :not([hidden]) ~ :not([hidden]) {
+            border-top-width: 1px;
+            border-color: #e2e8f0;
+        }
+
+        .bg-white {
+            background-color: #ffffff;
+        }
+
+        .px-6 {
+            padding-left: 24px;
+            padding-right: 24px;
+        }
+
+        .py-4 {
+            padding-top: 16px;
+            padding-bottom: 16px;
+        }
+
+        .whitespace-nowrap {
+            white-space: nowrap;
+        }
+
+        .text-sm {
+            font-size: 0.875rem; /* Matches Tailwind's text-sm */
+        }
+
+        .text-gray-900 {
+            color: #1f2937; /* Dark gray for table content */
+        }
+
+        /* Link Styling */
+        .text-blue-500 {
+            color: #4dabf7; /* Sky blue, consistent with previous pages */
+        }
+
+        /* No Orders Message Styling */
+        .text-center {
+            text-align: center;
+        }
+
+        .py-8 {
+            padding-top: 32px;
+            padding-bottom: 32px;
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 768px) {
+            .p-6 {
+                padding: 16px; /* Reduced padding for smaller screens */
+            }
+
+            .text-2xl {
+                font-size: 1.25rem; /* Smaller heading on mobile */
+            }
+
+            .mb-6 {
+                margin-bottom: 16px;
+            }
+
+            .px-6 {
+                padding-left: 16px;
+                padding-right: 16px;
+            }
+
+            .py-4 {
+                padding-top: 12px;
+                padding-bottom: 12px;
+            }
+
+            .text-sm {
+                font-size: 0.8rem;
+            }
+
+            .text-xs {
+                font-size: 0.65rem;
+            }
+
+            .py-8 {
+                padding-top: 24px;
+                padding-bottom: 24px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .text-sm {
+                font-size: 0.75rem;
+            }
+
+            .text-xs {
+                font-size: 0.6rem;
+            }
+        }
+    </style>
+
+    <div class="bg-white p-6 rounded-lg shadow-md max-w-7xl mx-auto">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Pending Orders</h2>
+
+        {% if orders %}
+            <div class="overflow-x-auto">
+                <table class="min-w-full bg-white border border-gray-200 rounded-lg">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Order ID</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Customer</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Product</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Quantity</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Total Amount</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        {% for order in orders %}
+                            <tr class="{% cycle 'bg-white' 'bg-gray-50' %}">
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ order.order_id }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ order.customer.full_name }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ order.product.name }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ order.quantity }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ order.total_amount }}</td>
+                                <td class="px-6 py-4 whitespace-nowrap text-sm">
+                                    <a href="{% url 'confirm_order' order.order_id %}" class="text-blue-500">Confirm</a>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="text-center py-8 text-gray-500">
+                <p>No pending orders.</p>
+                <a href="{% url 'supplier_dashboard' %}" class="text-blue-500">Back to Dashboard</a>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

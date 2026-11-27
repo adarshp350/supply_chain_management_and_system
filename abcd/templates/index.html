@@ -1,0 +1,276 @@
+{% extends "base1.html" %}
+{% block content %}
+
+    <!-- Embedded CSS for Hero Section -->
+<style>
+    /* Hero Section Styling */
+    .hero {
+        position: relative;
+        min-height: 100vh; /* Full viewport height */
+        overflow: hidden;
+    }
+
+    .hero-bg {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-image: url('/media/assets/img/p3.jpg'); /* Path to hero image */
+        background-size: cover; /* Ensures image covers the entire area */
+        background-position: center; /* Centers the image */
+        background-repeat: no-repeat;
+        z-index: 1; /* Place behind content */
+    }
+
+    .hero .container {
+        position: relative;
+        z-index: 2; /* Ensure content is above the background */
+        width: 100%; /* Ensure container takes full width for proper alignment */
+        padding: 40px; /* Add padding to keep content away from edges */
+        min-height: 100vh; /* Ensure container fills the hero section */
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start; /* Align content to the top initially */
+    }
+
+    .hero h2 {
+        color: #ffffff; /* White text for readability */
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Shadow for contrast */
+        font-size: 2.5rem; /* Larger font size for prominence */
+        margin: 0; /* Remove default margin */
+    }
+
+    .hero p {
+        color: #ffffff; /* White text for readability */
+        text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Increased shadow for better contrast */
+        font-size: 1.5rem; /* Adjust font size */
+        margin: 0; /* Remove default margin for precise positioning */
+        max-width: 600px; /* Limit width for readability */
+        margin-top: auto; /* Push the paragraph to the bottom */
+    }
+
+    .hero-img {
+        position: absolute; /* Position the image absolutely to avoid interfering with paragraph */
+        top: 50%;
+        right: 40px;
+        transform: translateY(-50%); /* Center vertically */
+        z-index: 2; /* Ensure image is above background */
+    }
+
+    .hero-img img {
+        max-width: 100%;
+        height: auto;
+    }
+
+    @media (max-width: 768px) {
+        .hero {
+            min-height: 80vh; /* Slightly shorter for mobile */
+        }
+        
+        .hero .container {
+            padding: 20px; /* Reduced padding for mobile */
+        }
+
+        .hero h2 {
+            font-size: 2rem; /* Smaller font size for mobile */
+        }
+
+        .hero p {
+            font-size: 1.2rem; /* Smaller font for mobile */
+            max-width: 100%; /* Full width on mobile for better readability */
+        }
+
+        .hero-img {
+            position: static; /* Remove absolute positioning on mobile */
+            transform: none; /* Remove transform */
+            margin: 20px 0; /* Add margin for spacing */
+            text-align: center; /* Center the image on mobile */
+        }
+    }
+</style>
+
+<!-- Hero Section -->
+<section id="hero" class="hero section dark-background">
+    <div class="hero-bg" data-aos="fade-in"></div>
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 order-2 order-lg-1">
+                <h2 data-aos="fade-down" data-aos-delay="50">LogiVerse</h2>
+            </div>
+            <div class="col-lg-5 order-1 order-lg-2 hero-img" data-aos="zoom-out">
+                <img src="/media/assets/img/" class="img-fluid mb-3 mb-lg-0" alt="">
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-lg-6 order-2 order-lg-1">
+                <p data-aos="fade-up" data-aos-delay="100">
+                    Revolutionize your supply chain with our advanced platform, delivering real-time inventory insights, automated order processing, and seamless logistics to ensure swift, reliable deliveries.
+                </p>
+            </div>
+        </div>
+    </div>
+</section><!-- /Hero Section -->
+
+    <!-- About Section -->
+    <section id="about" class="about section">
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-6 position-relative align-self-start order-lg-last order-first" data-aos="fade-up" data-aos-delay="200">
+            <img src="/media/assets/img/about.jpg" class="img-fluid" alt="">
+          </div>
+          <div class="col-lg-6 content order-last order-lg-first" data-aos="fade-up" data-aos-delay="100">
+            <h3>About Us</h3>
+            <p>
+              We are a leading provider of Supply Chain Management and Logistics solutions, empowering businesses to streamline operations, enhance efficiency, and deliver exceptional customer experiences. Our cutting-edge platform integrates real-time inventory tracking, automated order processing, and seamless logistics coordination to transform your supply chain.
+            </p>
+            <ul>
+              <li>
+                <i class="bi bi-diagram-3"></i>
+                <div>
+                  <h5>End-to-End Integration</h5>
+                  <p>Connect suppliers, warehouses, and logistics partners on a unified platform for seamless collaboration and transparency.</p>
+                </div>
+              </li>
+              <li>
+                <i class="bi bi-fullscreen-exit"></i>
+                <div>
+                  <h5>Real-Time Insights</h5>
+                  <p>Gain instant visibility into inventory, orders, and shipments to make data-driven decisions with confidence.</p>
+                </div>
+              </li>
+              <li>
+                <i class="bi bi-broadcast"></i>
+                <div>
+                  <h5>Scalable Solutions</h5>
+                  <p>Our cloud-based system adapts to your business needs, supporting growth from small startups to global enterprises.</p>
+                </div>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section><!-- /About Section -->
+
+    <!-- Services Section -->
+    <section id="services" class="services section">
+      <div class="container section-title" data-aos="fade-up">
+        <span>Our Services<br></span>
+        <h2>Our Services</h2>
+      </div>
+      <div class="container">
+        <div class="row gy-4">
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="card">
+              <div class="card-img">
+                <img src="/media/assets/img/service-2.jpg" alt="Logistics Delivery" class="img-fluid">
+              </div>
+              <h3><a href="#" class="stretched-link">Logistics</a></h3>
+              <p>Optimize your delivery operations with our advanced logistics solutions, featuring real-time shipment tracking, automated route optimization, and seamless coordination with logistics partners.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="500">
+            <div class="card">
+              <div class="card-img">
+                <img src="/media/assets/img/service-5.jpg" alt="Packaging Process" class="img-fluid">
+              </div>
+              <h3>Packaging</h3>
+              <p>Ensure safe and efficient transport with our custom packaging solutions, designed to protect goods and streamline handling across the supply chain.</p>
+            </div>
+          </div>
+          <div class="col-lg-4 col-md-6" data-aos="fade-up" data-aos-delay="600">
+            <div class="card">
+              <div class="card-img">
+                <img src="/media/assets/img/service-6.jpg" alt="Warehouse Operations" class="img-fluid">
+              </div>
+              <h3><a href="#" class="stretched-link">Warehousing</a></h3>
+              <p>Manage inventory with ease using our state-of-the-art warehousing solutions, offering real-time stock updates, automated inventory tracking, and multi-warehouse support.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- /Services Section -->
+
+    <!-- Testimonials Section -->
+    <section id="testimonials" class="testimonials section dark-background">
+      <img src="/media/assets/img/testimonials-bg.jpg" class="testimonials-bg" alt="">
+      <div class="container" data-aos="fade-up" data-aos-delay="100">
+        <div class="swiper init-swiper">
+          <script type="application/json" class="swiper-config">
+            {
+              "loop": true,
+              "speed": 600,
+              "autoplay": {
+                "delay": 5000
+              },
+              "slidesPerView": "auto",
+              "pagination": {
+                "el": ".swiper-pagination",
+                "type": "bullets",
+                "clickable": true
+              }
+            }
+          </script>
+          <div class="swiper-wrapper">
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="/media/assets/img/testimonials/testimonials-1.jpg" class="testimonial-img" alt="">
+                <h3>Saul Goodman</h3>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>Our logistics operations have transformed with this platform. Real-time inventory tracking and automated order processing have slashed delays and boosted efficiency across our supply chain.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="/media/assets/img/testimonials/testimonials-2.jpg" class="testimonial-img" alt="">
+                <h3>Sara Wilsson</h3>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>As a logistics partner, this platform delivers seamless coordination and reliable shipments. It’s streamlined our warehouse operations and improved delivery times significantly.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="/media/assets/img/testimonials/testimonials-3.jpg" class="testimonial-img" alt="">
+                <h3>Jena Karlis</h3>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>The platform’s intuitive interface and real-time insights have made managing our supply chain a breeze. It’s the perfect logistics partner for ensuring on-time deliveries.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div>
+            <div class="swiper-slide">
+              <div class="testimonial-item">
+                <img src="/media/assets/img/testimonials/testimonials-4.jpg" class="testimonial-img" alt="">
+                <h3>Matt Brandon</h3>
+                <div class="stars">
+                  <i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i><i class="bi bi-star-fill"></i>
+                </div>
+                <p>
+                  <i class="bi bi-quote quote-icon-left"></i>
+                  <span>This logistics partner has revolutionized our operations with automated workflows and secure transactions. Our customers now enjoy faster, more reliable deliveries every time.</span>
+                  <i class="bi bi-quote quote-icon-right"></i>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section><!-- /Testimonials Section -->
+
+{% endblock %}

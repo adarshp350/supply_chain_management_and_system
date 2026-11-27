@@ -1,0 +1,48 @@
+{% extends 'admin1/base.html' %}
+
+{% block title %}View Suppliers{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-blue-50 via-white to-blue-100 p-8 rounded-xl shadow-xl">
+    <h2 class="text-4xl font-bold mb-8 text-blue-800 text-center">Suppliers List</h2>
+    
+    <div class="overflow-x-auto">
+        <table class="min-w-full table-auto bg-white shadow-md rounded-lg overflow-hidden border border-gray-200">
+            <thead>
+                <tr class="bg-blue-600 text-white text-sm uppercase tracking-wider">
+                    <th class="py-4 px-6 text-left">Username</th>
+                    <th class="py-4 px-6 text-left">Full Name</th>
+                    <th class="py-4 px-6 text-left">Email</th>
+                    <th class="py-4 px-6 text-left">Phone</th>
+                    <th class="py-4 px-6 text-left">Actions</th>
+                </tr>
+            </thead>
+            <tbody class="text-gray-700">
+                {% for user in suppliers %}
+                <tr class="border-b border-gray-200 hover:bg-blue-100 transition duration-300 odd:bg-white even:bg-blue-50">
+                    <td class="py-3 px-6">{{ user.username }}</td>
+                    <td class="py-3 px-6">{{ user.full_name }}</td>
+                    <td class="py-3 px-6">{{ user.email }}</td>
+                    <td class="py-3 px-6">{{ user.contact_no }}</td>
+                    <td class="py-3 px-6 flex gap-2">
+                        <a href="{% url 'edit_supplier' user.id %}" 
+                           class="bg-blue-500 text-white py-1 px-3 rounded hover:bg-blue-600 transition duration-200">
+                            ✏️ Edit
+                        </a>
+                        <a href="{% url 'delete_supplier' user.id %}" 
+                           class="bg-red-500 text-white py-1 px-3 rounded hover:bg-red-600 transition duration-200"
+                           onclick="return confirm('Are you sure you want to delete this supplier?');">
+                            🗑️ Delete
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-6 px-6 text-center text-gray-500 italic">No suppliers found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

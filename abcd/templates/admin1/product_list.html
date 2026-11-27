@@ -1,0 +1,199 @@
+{% extends 'admin1/base.html' %}
+{% block content %}
+<style>
+    body {
+        background-color: #e9ecef; /* Soft gray background, consistent with previous pages */
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    .product-container {
+        max-width: 1200px;
+        margin: 50px auto;
+        background-color: white(60, 143, 225); /* Teal background for the container, matching system palette */
+        padding: 40px;
+        border-radius: 15px;
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.08); /* Retained shadow for depth */
+        animation: fadeIn 0.5s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-container h2 {
+        text-align: center;
+        font-size: 34px;
+        color: black; /* White text for contrast on teal background */
+        margin-bottom: 25px;
+    }
+
+    .add-btn {
+        background: linear-gradient(90deg, #4dabf7, #1e90ff); /* Sky blue gradient, consistent with buttons */
+        color: #ffffff; /* White text for readability */
+        padding: 12px 20px;
+        font-size: 15px;
+        font-weight: 600;
+        text-decoration: none;
+        border-radius: 8px;
+        display: inline-block;
+        margin-bottom: 20px;
+        transition: background 0.3s ease; /* Retained transition for hover */
+    }
+
+    .add-btn:hover {
+        background: linear-gradient(90deg, #1e90ff, #187bcd); /* Slightly darker sky blue gradient on hover */
+    }
+
+    .table-responsive {
+        overflow-x: auto;
+        border-radius: 10px;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        min-width: 800px;
+        overflow: hidden;
+    }
+
+    thead {
+        background-color: #f9fafb; /* Very light gray for table header, consistent with previous tables */
+        color: #145dc3; /* Teal text for headers, matching system palette */
+    }
+
+    th, td {
+        padding: 14px 18px;
+        text-align: left;
+        font-size: 14px;
+    }
+
+    th:first-child {
+        border-top-left-radius: 10px;
+    }
+
+    th:last-child {
+        border-top-right-radius: 10px;
+    }
+
+    tr {
+        background-color: #ffffff; /* White background for table rows */
+        transition: all 0.2s ease;
+        border-bottom: 1px solid #e2e8f0; /* Light gray border, consistent with previous pages */
+    }
+
+    tr:hover {
+        background-color: #e0f2fe; /* Light sky blue on hover, matching system palette */
+        box-shadow: 0 2px 8px rgba(77, 171, 247, 0.2); /* Subtle sky blue shadow on hover */
+    }
+
+    .restock-yes,
+    .restock-no {
+        display: inline-block;
+        padding: 6px 12px;
+        font-size: 13px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
+
+    .restock-yes {
+        background-color: #fee2e2; /* Light red for "Yes," consistent with previous danger alerts */
+        color: #991b1b; /* Dark red text for contrast */
+    }
+
+    .restock-no {
+        background-color: #d1fae5; /* Mint green for "No," consistent with previous success alerts */
+        color: #065f46; /* Dark green text for contrast */
+    }
+
+    .action-btn {
+        text-decoration: none;
+        padding: 6px 10px;
+        margin-right: 5px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+    .action-btn.edit {
+        background-color: #e0f2fe; /* Light sky blue for Edit button, matching system palette */
+        color: #1e40af; /* Dark blue text for contrast */
+    }
+
+    .action-btn.edit:hover {
+        background-color: #4dabf7; /* Sky blue on hover */
+        color: #ffffff; /* White text on hover for readability */
+    }
+
+    .action-btn.delete {
+        background-color: #f1f5f9; /* Light gray for Delete button */
+        color: #2d5f5d; /* Teal text, matching system palette */
+    }
+
+    .action-btn.delete:hover {
+        background-color: #fee2e2; /* Light red on hover, indicating danger */
+        color: #991b1b; /* Dark red text for contrast */
+    }
+
+    @media (max-width: 768px) {
+        .product-container {
+            padding: 30px 20px;
+        }
+
+        th, td {
+            padding: 10px 12px;
+            font-size: 13px;
+        }
+
+        .add-btn {
+            font-size: 13px;
+            padding: 10px 14px;
+        }
+    }
+</style>
+
+<div class="product-container">
+    <h2>📦 Product Inventory</h2>
+    <a href="{% url 'add_product' %}" class="add-btn">+ Add New Product</a>
+    <div class="table-responsive">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>SKU</th>
+                    <th>Quantity</th>
+                    <th>Restock</th>
+                    <th>Warehouse</th>
+                    <th>Supplier</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for product in products %}
+                <tr>
+                    <td>{{ product.name }}</td>
+                    <td>{{ product.sku }}</td>
+                    <td>{{ product.quantity }}</td>
+                    <td>
+                        {% if product.needs_restock %}
+                            <span class="restock-yes">Yes</span>
+                        {% else %}
+                            <span class="restock-no">No</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ product.warehouse.name }}</td>
+                    <td>{{ product.supplier.full_name }}</td>
+                    <td>
+                        <a href="{% url 'edit_product' product.id %}" class="action-btn edit">✏️Edit</a>
+                        <a href="{% url 'delete_product' product.id %}" class="action-btn delete" onclick="return confirm('Are you sure you want to delete this product?');">🗑️ Delete</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

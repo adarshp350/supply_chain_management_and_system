@@ -1,0 +1,158 @@
+{% extends 'base1.html' %}
+{% block title %}My Orders{% endblock %}
+{% block content %}
+<style>
+/* ========== Buttons ========== */
+.btn-outline-primary {
+  color: #0d6efd;
+  border-color: #0d6efd;
+  transition: all 0.3s ease;
+}
+.btn-outline-primary:hover, .btn-outline-primary:focus {
+  background-color: #0d6efd;
+  color: #fff;
+  box-shadow: 0 4px 15px rgba(13, 110, 253, 0.4);
+  transform: translateY(-2px);
+}
+
+.btn-sm {
+  border-radius: 30px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  font-size: 0.85rem;
+  padding: 0.3rem 0.9rem;
+}
+
+/* ========== Card ========== */
+.card {
+  transition: transform 0.2s ease, box-shadow 0.3s ease;
+  background: #ffffff;
+}
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+}
+.card-header {
+  background-color: #0d6efd;
+  color: #fff;
+}
+.card-title {
+  font-weight: bold;
+  font-size: 1.5rem;
+  color: #f8f9fa;
+  text-align: center;
+  margin: 0;
+}
+
+/* ========== Table ========== */
+.table {
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  font-size: 0.95rem;
+}
+.table th, .table td {
+  vertical-align: middle;
+  padding: 1rem;
+}
+.table-hover tbody tr:hover {
+  background-color: #eef2f7;
+  transition: background-color 0.2s ease;
+}
+.table-dark th {
+  background: linear-gradient(to right, #343a40, #495057);
+  color: #fff;
+  font-weight: 600;
+}
+
+/* Responsive Table Container */
+.table-responsive {
+  display: flex;
+  justify-content: center;
+}
+.table-responsive table {
+  min-width: 768px;
+  width: 100%;
+  max-width: 1000px;
+}
+
+@media (max-width: 768px) {
+  .table-responsive {
+    font-size: 0.85rem;
+  }
+  .btn-sm {
+    font-size: 0.8rem;
+    padding: 0.25rem 0.75rem;
+  }
+  .card-body {
+    padding: 1.5rem;
+  }
+}
+</style>
+
+<section id="orders" class="section mt-5">
+    <div class="container">
+        <div class="card shadow">
+            <div class="card-body" data-aos="fade-up" data-aos-delay="100">
+                <h2 class="card-title mb-4" style="color: #1a3c34;">My Orders</h2>
+
+                
+                {% if messages %}
+                    <div class="mb-4">
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if has_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-striped table-bordered">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th scope="col">Order ID</th>
+                                    <th scope="col">Product</th>
+                                    <th scope="col">Quantity</th>
+                                    <th scope="col">Total Amount</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in orders %}
+                                    <tr>
+                                        <td>{{ order.order_id }}</td>
+                                        <td>{{ order.product.name }}</td>
+                                        <td>{{ order.quantity }}</td>
+                                        <td>{{ order.total_amount }}</td>
+                                        <td>{{ order.order_status|title }}</td>
+                                        <td>
+                                            {% if order.order_status|lower == 'paid' %}
+                                                <button class="btn btn-sm btn-outline-secondary me-1" disabled>Paid</button>
+
+                                            {% elif order.order_status|lower == 'delivered' %}
+                                                <a href="{% url 'process_payment' order.order_id %}" class="btn btn-sm btn-success me-1">Pay</a>
+
+                                            {% elif order.order_status|lower == 'shipped' %}
+                                            <a href="{% url 'track_location' order.order_id %}" class="btn btn-sm btn-outline-primary me-1">Live Track</a>
+
+                                            {% else %}
+                                                <span class="text-muted">In Progress</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="text-muted">No orders found. Start shopping now!</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

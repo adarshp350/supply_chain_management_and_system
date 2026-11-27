@@ -1,0 +1,263 @@
+[media pointer="file-service://file-X95obgC9wrEG6QAWTEWUiF"]
+when entering delivery address it should show city names list {% extends 'base1.html' %}
+{% block content %}
+    <!-- Embedded CSS for Place Order Page -->
+    <style>
+        /* Shadow Class Styling */
+        .shadow {
+            box-shadow: 0 4px 10px rgba(174, 135, 135, 0.08); /* Subtle shadow for depth */
+            /* Removed transition as it's no longer needed without hover */
+        }
+
+        /* General Section Styling */
+        .about.section {
+            padding: 50px 0;
+            background-color: #e9ecef;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Container Styling */
+        .container {
+            max-width: 600px;
+        }
+
+        /* Card Styling */
+        .card {
+            border: none;
+            border-radius: 15px;
+            background-color: #ffffff;
+            /* Removed transition as it's no longer needed without hover */
+        }
+
+        .card-body {
+            padding: 40px;
+            text-align: center;
+        }
+
+        .card-title {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #1a3c34;
+            margin-bottom: 30px;
+        }
+
+        /* Form Styling */
+        form {
+            max-width: 100%;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        .form-label {
+            font-weight: 500;
+            font-size: 1.1rem;
+            color: #2d5f5d;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .form-select,
+        .form-control {
+            border-radius: 10px;
+            border: 1px solid #b0bec5;
+            padding: 12px;
+            font-size: 1rem;
+            background-color: #f9fafb;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .form-select:focus,
+        .form-control:focus {
+            border-color: #4dabf7;
+            box-shadow: 0 0 6px rgba(77, 171, 247, 0.3);
+            outline: none;
+        }
+
+        /* Button Styling */
+        .btn-primary {
+            background-color: #4dabf7;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border-radius: 10px;
+            display: inline-block;
+            margin-top: 20px;
+            /* Removed transition as it's no longer needed without hover */
+        }
+
+        /* Alert Styling */
+        .alert {
+            border-radius: 10px;
+            margin: 0 auto 20px auto;
+            font-size: 1rem;
+            position: relative;
+            padding: 15px 40px 15px 15px;
+            max-width: 100%;
+        }
+
+        .alert-success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-danger {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .alert-info {
+            background-color: #e0f2fe;
+            color: #1e40af;
+        }
+
+        .btn-close {
+            position: absolute;
+            top: 50%;
+            right: 15px;
+            transform: translateY(-50%);
+            opacity: 0.7;
+            /* Removed hover effect */
+        }
+
+        /* Responsive Adjustments */
+        @media (max-width: 576px) {
+            .about.section {
+                padding: 30px 0;
+            }
+
+            .container {
+                max-width: 100%;
+                padding: 0 15px;
+            }
+
+            .card-body {
+                padding: 25px;
+            }
+
+            .card-title {
+                font-size: 1.8rem;
+                margin-bottom: 20px;
+            }
+
+            .form-group {
+                margin-bottom: 15px;
+            }
+
+            .form-label {
+                font-size: 1rem;
+            }
+
+            .form-select,
+            .form-control {
+                font-size: 0.95rem;
+                padding: 10px;
+            }
+
+            .btn-primary {
+                padding: 10px 25px;
+                font-size: 1rem;
+            }
+
+            .alert {
+                font-size: 0.95rem;
+                padding: 12px 35px 12px 12px;
+            }
+        }
+    </style>
+
+    <!-- About Section -->
+    <section id="about" class="about section mt-4">
+        <div class="container mt-4">
+            <div class="card shadow">
+                <div class="card-body" data-aos="fade-up" data-aos-delay="100">
+                    <h2 class="card-title">Place Order</h2>
+                    {% if messages %}
+                        {% for message in messages %}
+                            <div class="alert alert-{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                                {{ message }}
+                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                    <form method="POST">
+                        {% csrf_token %}
+                        <div class="form-group">
+                            <label for="product" class="form-label">Product</label>
+                            <select id="product" name="product" class="form-select" required>
+                                <option value="" disabled selected>Select a product</option>
+                                {% for product in products %}
+                                    <option value="{{ product.id }}">{{ product.name }} (Stock: {{ product.quantity }})</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="quantity" class="form-label">Quantity</label>
+                            <input type="number" id="quantity" name="quantity" min="1" class="form-control" required>
+                        </div>
+                        <div class="form-group">
+                        <label for="delivery_address" class="form-label">Delivery Address</label>
+                        <input type="text" name="delivery_address" id="delivery_address" class="form-control" placeholder="Search city or address" required />
+
+<!-- 📍 Mini Map for Autocomplete -->
+<div id="address-map" style="height: 300px;" class="my-3 rounded shadow-sm border"></div>
+<small class="text-muted">Search or click on map to fill address.</small>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Place Order</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </section><!-- /About Section -->
+    <!-- Leaflet and Geocoder CSS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.css" />
+
+<!-- Leaflet and Geocoder JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-control-geocoder/dist/Control.Geocoder.js"></script>
+
+<script>
+    // 🗺️ Initialize map centered in Karnataka
+    const map = L.map('address-map').setView([15.4589, 75.0078], 7);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    // 🔍 Add search box
+    const geocoder = L.Control.geocoder({
+        defaultMarkGeocode: true
+    }).on('markgeocode', function (e) {
+        const center = e.geocode.center;
+        const resolvedAddress = e.geocode.name;
+
+        map.setView(center, 13);
+        L.marker(center).addTo(map);
+
+        // Auto-fill input field with result
+        document.getElementById('delivery_address').value = resolvedAddress;
+    }).addTo(map);
+
+    // 🖱️ Allow user to click directly on map
+    map.on('click', function(e) {
+        const lat = e.latlng.lat;
+        const lng = e.latlng.lng;
+
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.display_name) {
+                    document.getElementById('delivery_address').value = data.display_name;
+                    L.marker([lat, lng]).addTo(map).bindPopup(data.display_name).openPopup();
+                }
+            });
+    });
+</script>
+
+{% endblock %}

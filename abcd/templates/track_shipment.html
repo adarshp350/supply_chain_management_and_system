@@ -1,0 +1,66 @@
+{% extends 'base1.html' %}
+{% block title %}Track Shipment {{ shipment.tracking_number }}{% endblock %}
+{% block content %}
+<section id="track-shipment" class="section mt-5">
+    <div class="container">
+        <div class="card shadow">
+            <div class="card-body">
+                <h2 class="card-title mb-4">Track Shipment: {{ shipment.tracking_number }}</h2>
+
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-{% if message.tags == 'success' %}success{% elif message.tags == 'error' %}danger{% else %}info{% endif %} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+
+                <div class="mb-3">
+                    <p class="mb-2"><strong>Order ID:</strong> {{ shipment.order.order_id }}</p>
+                    <p class="mb-2"><strong>Status:</strong> {{ shipment.shipment_status|title }}</p>
+                    <p class="mb-2"><strong>Current Location:</strong> {{ shipment.current_location }}</p>
+                    <p class="mb-2"><strong>Estimated Delivery:</strong> {{ shipment.estimated_delivery }}</p>
+                </div>
+
+                <!-- 🌍 Live Map -->
+                <h4 class="mt-4">Live Shipment Location</h4>
+                <div id="map" style="height: 400px; width: 100%; border-radius: 10px; overflow: hidden;"></div>
+
+                <a href="{% url 'order_list' %}" class="btn btn-outline-primary mt-3">Back to Orders</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Leaflet CSS and JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Get coordinates from backend (default to 0 if missing)
+    const lat = parseFloat("{{ shipment.order.current_lat|default:0 }}");
+    const lng = parseFloat("{{ shipment.order.current_lng|default:0 }}");
+
+    if (!isNaN(lat) && !isNaN(lng) && lat !== 0 && lng !== 0) {
+        const map = L.map('map').setView([lat, lng], 13);
+
+        // Load OpenStreetMap tiles
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Marker for current location
+        const marker = L.marker([lat, lng]).addTo(map)
+            .bindPopup("📍 Shipment Current Location")
+            .openPopup();
+    } else {
+        document.getElementById('map').innerHTML = `
+            <div class="text-danger text-center mt-3">
+                <p>⚠️ Coordinates not available or invalid.</p>
+                <p>Please make sure the order address was valid during placement.</p>
+            </div>`;
+    }
+</script>
+{% endblock %}

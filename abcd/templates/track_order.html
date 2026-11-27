@@ -1,0 +1,25 @@
+<head>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        #map { height: 400px; width: 100%; }
+    </style>
+</head>
+<body>
+    <h2>Track Your Order</h2>
+    <div id="map"></div>
+
+    <script>
+        fetch("/get-order-location/{{ order_id }}/")
+        .then(res => res.json())
+        .then(data => {
+            const map = L.map('map').setView([data.latitude, data.longitude], 13);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19,
+                attribution: '&copy; OpenStreetMap contributors'
+            }).addTo(map);
+            L.marker([data.latitude, data.longitude]).addTo(map)
+                .bindPopup("Your Order is Here").openPopup();
+        });
+    </script>
+</body>
